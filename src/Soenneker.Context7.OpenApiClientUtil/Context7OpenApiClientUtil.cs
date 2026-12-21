@@ -16,6 +16,7 @@ namespace Soenneker.Context7.OpenApiClientUtil;
 /// <inheritdoc cref="IContext7OpenApiClientUtil"/>
 public sealed class Context7OpenApiClientUtil : IContext7OpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<Context7OpenApiClient> _client;
 
     public Context7OpenApiClientUtil(IContext7OpenApiHttpClient httpClientUtil, IConfiguration configuration)
@@ -25,7 +26,7 @@ public sealed class Context7OpenApiClientUtil : IContext7OpenApiClientUtil
             var clientProvider = (IContext7OpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new Context7OpenApiClient(requestAdapter);
         });
